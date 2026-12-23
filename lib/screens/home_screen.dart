@@ -116,9 +116,7 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          const DemoModeBanner(compact: true),
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
 
           // Primary Highlighted Action: Apply Leave
           const SectionHeader(

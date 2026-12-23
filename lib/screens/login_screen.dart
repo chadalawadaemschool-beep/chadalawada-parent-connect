@@ -6,7 +6,6 @@ import '../config/school_config.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/validators.dart';
-import '../widgets/common_widgets.dart';
 import '../widgets/school_logo.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -34,7 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _sendOtp() async {
+  Future<void> _onPhoneSubmit() async {
     setState(() {
       _errorText = null;
       _infoText = null;
@@ -42,9 +41,21 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_phoneFormKey.currentState!.validate()) return;
 
     final auth = context.read<AuthService>();
+
+    // Parents log in directly with their mobile number (no OTP required).
+    if (!_isStaffMode) {
+      final result = await auth.signInParentWithPhoneOnly(_phoneController.text);
+      if (!mounted) return;
+      if (!result.success) {
+        setState(() => _errorText = result.errorMessage);
+      }
+      return;
+    }
+
+    // Teacher / Staff login requires OTP verification.
     await auth.sendOtp(
       rawPhone: _phoneController.text,
-      isStaffLogin: _isStaffMode,
+      isStaffLogin: true,
       onCodeSent: (verificationId, isDemo) {
         if (!mounted) return;
         setState(() {
@@ -63,6 +74,8 @@ class _LoginScreenState extends State<LoginScreen> {
       },
     );
   }
+
+  Future<void> _sendOtp() async => _onPhoneSubmit();
 
   Future<void> _verifyOtp() async {
     setState(() => _errorText = null);
@@ -194,18 +207,15 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 6),
                           Text(
                             _isStaffMode
-                                ? 'Sign in with your authorized school mobile number to access Student Admissions.'
-                                : 'Enter your registered mobile number to receive a secure OTP. No password needed.',
+                                ? 'Sign in with your authorized school mobile number and OTP to access Student Admissions.'
+                                : 'Enter your mobile number to continue directly. No password or OTP needed.',
                             style: const TextStyle(
                               fontSize: 13.5,
                               color: AppTheme.textSecondary,
                               height: 1.4,
                             ),
                           ),
-                          const SizedBox(height: 16),
-
-                          const DemoModeBanner(),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 18),
 
                           if (!_codeSent)
                             Form(
@@ -232,11 +242,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                       prefixText: '+91 ',
                                     ),
                                     validator: (v) => Validators.phone(v),
-                                    onFieldSubmitted: (_) => _sendOtp(),
+                                    onFieldSubmitted: (_) => _onPhoneSubmit(),
                                   ),
                                   const SizedBox(height: 18),
                                   ElevatedButton.icon(
-                                    onPressed: auth.isBusy ? null : _sendOtp,
+                                    onPressed: auth.isBusy ? null : _onPhoneSubmit,
                                     icon: auth.isBusy
                                         ? const SizedBox(
                                             width: 18,
@@ -246,9 +256,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                               color: Colors.white,
                                             ),
                                           )
-                                        : const Icon(Icons.sms_rounded, size: 20),
+                                        : Icon(
+                                            _isStaffMode
+                                                ? Icons.sms_rounded
+                                                : Icons.login_rounded,
+                                            size: 20,
+                                          ),
                                     label: Text(
-                                      auth.isBusy ? 'Sending OTP...' : 'SEND OTP',
+                                      auth.isBusy
+                                          ? (_isStaffMode ? 'Sending OTP...' : 'Signing in...')
+                                          : (_isStaffMode ? 'SEND OTP' : 'LOGIN'),
                                     ),
                                   ),
                                 ],

@@ -65,8 +65,10 @@ class AuthService extends ChangeNotifier {
         final decoded = jsonDecode(raw) as Map<String, dynamic>;
         final restored = UserSession.fromJson(decoded);
 
-        // If Firebase is live, verify the Firebase user still matches.
-        if (isFirebaseMode && !restored.isDemoMode) {
+        // In live Firebase mode, verify the Firebase user for authenticated staff sessions.
+        if (isFirebaseMode &&
+            !restored.isDemoMode &&
+            restored.role.canAccessAdmissions) {
           final fbUser = FirebaseAuth.instance.currentUser;
           if (fbUser != null) {
             _session = restored;
@@ -81,6 +83,36 @@ class AuthService extends ChangeNotifier {
       _session = null;
     } finally {
       _initialized = true;
+      notifyListeners();
+    }
+  }
+
+  /// Direct phone-number login for Parents (no OTP verification required).
+  /// Strictly creates a `UserRole.parent` session — never grants staff access.
+  Future<AuthResult> signInParentWithPhoneOnly(String rawPhone) async {
+    final validationError = Validators.phone(rawPhone);
+    if (validationError != null) {
+      return AuthResult(success: false, errorMessage: validationError);
+    }
+
+    _isBusy = true;
+    notifyListeners();
+    try {
+      final normalized = Validators.normalizePhone(rawPhone);
+      final digits = normalized.replaceAll(RegExp(r'\D'), '');
+      final parentSession = UserSession(
+        uid: 'parent_$digits',
+        phoneNumber: normalized,
+        role: UserRole.parent,
+        isDemoMode: true,
+        signedInAt: DateTime.now(),
+      );
+      await _persistSession(parentSession);
+      return AuthResult(success: true, session: parentSession);
+    } catch (e) {
+      return AuthResult(success: false, errorMessage: _friendlyFirebaseError(e));
+    } finally {
+      _isBusy = false;
       notifyListeners();
     }
   }
