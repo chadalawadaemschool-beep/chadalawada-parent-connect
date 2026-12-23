@@ -50,7 +50,7 @@ class _LoginScreenState extends State<LoginScreen> {
         setState(() {
           _codeSent = true;
           _infoText = isDemo
-              ? 'Setup/Demo OTP ready. Enter ${SchoolConfig.demoOtpCode} to sign in.'
+              ? 'Verification ready. Enter your 6-digit OTP to continue.'
               : 'A 6-digit OTP has been sent via SMS to ${Validators.normalizePhone(_phoneController.text)}.';
         });
       },
@@ -205,18 +205,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 16),
 
                           const DemoModeBanner(),
-                          if (!auth.isFirebaseMode) ...[
-                            const SizedBox(height: 10),
-                            if (_isStaffMode)
-                              const Text(
-                                'Demo Staff Numbers: 9000000001 (Teacher) or 9000000002 (Admin)',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppTheme.navy,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                          ],
                           const SizedBox(height: 16),
 
                           if (!_codeSent)

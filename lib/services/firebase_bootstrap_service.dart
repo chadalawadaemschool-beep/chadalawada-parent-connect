@@ -20,7 +20,7 @@ class FirebaseBootstrapService {
       _statusMessage ??
       (_isConfigured
           ? 'Connected to Chadalawada EM School Firebase backend.'
-          : 'Firebase is not configured yet. Running in local Setup / Demo mode.');
+          : 'Local setup mode (cloud services not configured yet).');
 
   static Future<void> initialize() async {
     try {
@@ -35,7 +35,7 @@ class FirebaseBootstrapService {
     } catch (e) {
       _isConfigured = false;
       _statusMessage =
-          'Local Setup / Demo Mode (Firebase config not added yet). See FIREBASE_SETUP.md to enable live OTP & cloud sync.';
+          'Local setup mode (live SMS OTP and cloud sync are not configured yet).';
     }
   }
 }

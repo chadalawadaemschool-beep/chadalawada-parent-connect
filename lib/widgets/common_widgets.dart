@@ -40,10 +40,9 @@ class DemoModeBanner extends StatelessWidget {
           Expanded(
             child: Text(
               compact
-                  ? 'Local Setup / Demo Mode — Firebase not configured yet.'
-                  : 'Local Setup / Demo Mode: Firebase credentials are not configured yet. '
-                      'Data is saved on this device only (no fake backend statuses). '
-                      'Demo OTP: ${SchoolConfig.demoOtpCode}.',
+                  ? 'Local Mode — Records are stored on this device only.'
+                  : 'Local Setup Mode: Live SMS OTP and cloud sync are not configured yet. '
+                      'Records entered now are stored on this device only.',
               style: const TextStyle(
                 fontSize: 12.2,
                 color: Color(0xFF92400E),

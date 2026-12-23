@@ -116,10 +116,8 @@ class AuthService extends ChangeNotifier {
             _isBusy = false;
             notifyListeners();
             onError(
-              'This mobile number is not authorized for Teacher/Staff access.\n'
-              'In Setup/Demo mode, try:\n'
-              '• Teacher: 9000000001\n'
-              '• Admin: 9000000002',
+              'This mobile number is not authorized for Teacher/Staff access. '
+              'Please contact the school administrator.',
             );
             return;
           }
@@ -221,7 +219,7 @@ class AuthService extends ChangeNotifier {
           return const AuthResult(
             success: false,
             errorMessage:
-                'Invalid OTP. In local Setup/Demo mode, use ${SchoolConfig.demoOtpCode}.',
+                'Invalid OTP. Please check your verification code and try again.',
           );
         }
 
