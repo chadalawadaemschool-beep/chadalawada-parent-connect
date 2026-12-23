@@ -7,6 +7,7 @@ import '../services/auth_service.dart';
 import '../services/repository_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/school_logo.dart';
+import 'admin/admin_inbox_screen.dart';
 import 'admission/admission_dashboard_screen.dart';
 import 'admission/admission_form_screen.dart';
 import 'apply_leave_screen.dart';
@@ -90,36 +91,54 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final session = context.watch<AuthService>().session;
     final isStaff = session?.role.canAccessAdmissions ?? false;
+    final isAdmin = session?.role.isAdmin ?? false;
 
-    final screens = isStaff
+    final screens = isAdmin
         ? [
             HomeScreen(
               onNavigateToTab: _goToTab,
               onOpenAdmissions: _openAdmissionDashboard,
               onOpenNewAdmissionForm: _openNewAdmissionForm,
             ),
+            const AdminInboxScreen(),
             const StaffLeaveScreen(),
             const MyApplicationsScreen(),
             const ContactSchoolScreen(),
           ]
-        : [
-            HomeScreen(
-              onNavigateToTab: _goToTab,
-              onOpenAdmissions: _openAdmissionDashboard,
-              onOpenNewAdmissionForm: _openNewAdmissionForm,
-            ),
-            const ApplyLeaveScreen(),
-            const ComplaintScreen(),
-            const MyApplicationsScreen(),
-            const ContactSchoolScreen(),
-          ];
+        : isStaff
+            ? [
+                HomeScreen(
+                  onNavigateToTab: _goToTab,
+                  onOpenAdmissions: _openAdmissionDashboard,
+                  onOpenNewAdmissionForm: _openNewAdmissionForm,
+                ),
+                const StaffLeaveScreen(),
+                const MyApplicationsScreen(),
+                const ContactSchoolScreen(),
+              ]
+            : [
+                HomeScreen(
+                  onNavigateToTab: _goToTab,
+                  onOpenAdmissions: _openAdmissionDashboard,
+                  onOpenNewAdmissionForm: _openNewAdmissionForm,
+                ),
+                const ApplyLeaveScreen(),
+                const ComplaintScreen(),
+                const MyApplicationsScreen(),
+                const ContactSchoolScreen(),
+              ];
 
-    final destinations = isStaff
+    final destinations = isAdmin
         ? const [
             NavigationDestination(
               icon: Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home_rounded),
               label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.inbox_outlined),
+              selectedIcon: Icon(Icons.inbox_rounded),
+              label: 'Inbox',
             ),
             NavigationDestination(
               icon: Icon(Icons.badge_outlined),
@@ -137,33 +156,56 @@ class _MainShellState extends State<MainShell> {
               label: 'Contact Us',
             ),
           ]
-        : const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded),
-              label: 'Home',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.event_note_outlined),
-              selectedIcon: Icon(Icons.event_note_rounded),
-              label: 'Apply Leave',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.report_problem_outlined),
-              selectedIcon: Icon(Icons.report_problem_rounded),
-              label: 'Complaints',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.history_outlined),
-              selectedIcon: Icon(Icons.history_rounded),
-              label: 'Applications',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.call_outlined),
-              selectedIcon: Icon(Icons.call_rounded),
-              label: 'Contact Us',
-            ),
-          ];
+        : isStaff
+            ? const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home_rounded),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.badge_outlined),
+                  selectedIcon: Icon(Icons.badge_rounded),
+                  label: 'Staff Leave',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.history_outlined),
+                  selectedIcon: Icon(Icons.history_rounded),
+                  label: 'My Leaves',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.call_outlined),
+                  selectedIcon: Icon(Icons.call_rounded),
+                  label: 'Contact Us',
+                ),
+              ]
+            : const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home_rounded),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.event_note_outlined),
+                  selectedIcon: Icon(Icons.event_note_rounded),
+                  label: 'Apply Leave',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.report_problem_outlined),
+                  selectedIcon: Icon(Icons.report_problem_rounded),
+                  label: 'Complaints',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.history_outlined),
+                  selectedIcon: Icon(Icons.history_rounded),
+                  label: 'Applications',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.call_outlined),
+                  selectedIcon: Icon(Icons.call_rounded),
+                  label: 'Contact Us',
+                ),
+              ];
 
     final safeIndex =
         _selectedIndex >= screens.length ? 0 : _selectedIndex;
@@ -191,7 +233,11 @@ class _MainShellState extends State<MainShell> {
                     ),
                   ),
                   Text(
-                    isStaff ? 'Staff Portal' : SchoolConfig.shortAppName,
+                    isAdmin
+                        ? 'Admin Portal'
+                        : isStaff
+                            ? 'Staff Portal'
+                            : SchoolConfig.shortAppName,
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,

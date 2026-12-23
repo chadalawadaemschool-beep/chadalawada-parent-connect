@@ -26,6 +26,9 @@ class HomeScreen extends StatelessWidget {
     final session = context.watch<AuthService>().session;
     final repo = context.watch<RepositoryService>();
     final isStaff = session?.role.canAccessAdmissions ?? false;
+    final isAdmin = session?.role.isAdmin ?? false;
+    final parentLeavesCount = repo.leaves.where((e) => !e.isStaffLeave).length;
+    final staffLeavesCount = repo.leaves.where((e) => e.isStaffLeave).length;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -95,9 +98,11 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  isStaff
-                      ? 'Welcome to Chadalawada EM School Staff Portal'
-                      : 'Welcome to Chadalawada EM School Parent Connect',
+                  isAdmin
+                      ? 'Welcome to Chadalawada EM School Admin Portal'
+                      : isStaff
+                          ? 'Welcome to Chadalawada EM School Staff Portal'
+                          : 'Welcome to Chadalawada EM School Parent Connect',
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
@@ -108,9 +113,11 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  isStaff
-                      ? 'Submit staff leave applications via WhatsApp and manage student admissions effortlessly.'
-                      : 'Submit leave applications and complaints straight to the school’s official WhatsApp number in seconds.',
+                  isAdmin
+                      ? 'Review all parent leave messages, complaints, staff leaves, and student admissions in one place.'
+                      : isStaff
+                          ? 'Submit staff leave applications via WhatsApp and manage student admissions effortlessly.'
+                          : 'Submit leave applications and complaints straight to the school’s official WhatsApp number in seconds.',
                   style: const TextStyle(
                     fontSize: 13.5,
                     color: Color(0xFFD6E6FA),
@@ -122,20 +129,30 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
 
-          // Primary Highlighted Action: Staff Leave (for Staff) / Apply Leave (for Parents)
+          // Primary Highlighted Action: Admin Inbox / Staff Leave / Apply Leave
           const SectionHeader(
             title: 'Quick Actions',
             subtitle: 'Tap any option below to get started',
           ),
           _PrimaryActionCard(
-            title: isStaff ? 'Apply Staff Leave' : 'Apply Leave',
-            subtitle: isStaff
-                ? 'Submit your staff leave request directly via WhatsApp'
-                : 'Submit a student leave application directly via WhatsApp',
-            icon: isStaff ? Icons.badge_rounded : Icons.event_note_rounded,
+            title: isAdmin
+                ? 'Parent Messages & Complaints'
+                : isStaff
+                    ? 'Apply Staff Leave'
+                    : 'Apply Leave',
+            subtitle: isAdmin
+                ? '$parentLeavesCount Leave${parentLeavesCount == 1 ? '' : 's'} • ${repo.complaints.length} Complaint${repo.complaints.length == 1 ? '' : 's'} • $staffLeavesCount Staff'
+                : isStaff
+                    ? 'Submit your staff leave request directly via WhatsApp'
+                    : 'Submit a student leave application directly via WhatsApp',
+            icon: isAdmin
+                ? Icons.inbox_rounded
+                : isStaff
+                    ? Icons.badge_rounded
+                    : Icons.event_note_rounded,
             accentColor: AppTheme.navy,
             backgroundColor: AppTheme.softBlue,
-            badgeText: 'QUICK ACCESS',
+            badgeText: isAdmin ? 'ADMIN INBOX' : 'QUICK ACCESS',
             onTap: () => onNavigateToTab(1),
           ),
           const SizedBox(height: 12),
@@ -169,11 +186,11 @@ class HomeScreen extends StatelessWidget {
                     _DashboardTile(
                       title: 'My Staff\nLeaves',
                       subtitle:
-                          '${repo.leaves.where((e) => e.isStaffLeave).length} saved request${repo.leaves.where((e) => e.isStaffLeave).length == 1 ? '' : 's'}',
+                          '$staffLeavesCount saved request${staffLeavesCount == 1 ? '' : 's'}',
                       icon: Icons.history_rounded,
                       iconBg: AppTheme.softBlue,
                       iconColor: AppTheme.lightBlue,
-                      onTap: () => onNavigateToTab(2),
+                      onTap: () => onNavigateToTab(isAdmin ? 3 : 2),
                     ),
                     _DashboardTile(
                       title: 'Contact\nSchool',
@@ -181,7 +198,7 @@ class HomeScreen extends StatelessWidget {
                       icon: Icons.support_agent_rounded,
                       iconBg: AppTheme.successSoft,
                       iconColor: AppTheme.whatsappGreen,
-                      onTap: () => onNavigateToTab(3),
+                      onTap: () => onNavigateToTab(isAdmin ? 4 : 3),
                     ),
                   ]
                 : [

@@ -185,6 +185,54 @@ class RepositoryService extends ChangeNotifier {
     return updated;
   }
 
+  /// Admin-only status update for leave applications (both parent & staff leaves).
+  Future<void> updateLeaveStatus({
+    required String id,
+    required String status,
+    required UserSession session,
+  }) async {
+    if (!session.role.isAdmin) return;
+    _leaves = _leaves
+        .map((e) => e.id == id ? e.copyWith(backendStatus: status) : e)
+        .toList();
+    if (isCloudConfigured && !session.isDemoMode) {
+      try {
+        await FirebaseFirestore.instance
+            .collection('leave_applications')
+            .doc(id)
+            .update({'backendStatus': status});
+      } catch (_) {
+        // Keep local update safely even if offline.
+      }
+    }
+    await _persistLeaves();
+    notifyListeners();
+  }
+
+  /// Admin-only status update for parent complaints.
+  Future<void> updateComplaintStatus({
+    required String id,
+    required String status,
+    required UserSession session,
+  }) async {
+    if (!session.role.isAdmin) return;
+    _complaints = _complaints
+        .map((e) => e.id == id ? e.copyWith(backendStatus: status) : e)
+        .toList();
+    if (isCloudConfigured && !session.isDemoMode) {
+      try {
+        await FirebaseFirestore.instance
+            .collection('complaints')
+            .doc(id)
+            .update({'backendStatus': status});
+      } catch (_) {
+        // Keep local update safely even if offline.
+      }
+    }
+    await _persistComplaints();
+    notifyListeners();
+  }
+
   /// Helper to resolve photo bytes for preview or PDF re-generation.
   Future<Uint8List?> resolvePhotoBytes(AdmissionRecord record) async {
     if (record.photoLocalPath != null && record.photoLocalPath!.isNotEmpty) {
@@ -260,27 +308,46 @@ class RepositoryService extends ChangeNotifier {
   Future<void> _syncFromFirestore(UserSession session) async {
     final db = FirebaseFirestore.instance;
 
-    final leavesSnap = await db
-        .collection('leave_applications')
-        .where('ownerUid', isEqualTo: session.uid)
-        .orderBy('submittedAt', descending: true)
-        .limit(50)
-        .get();
+    // Admins see ALL parent leaves, staff leaves, and parent complaints.
+    final leavesQuery = session.role.isAdmin
+        ? db
+            .collection('leave_applications')
+            .orderBy('submittedAt', descending: true)
+            .limit(200)
+        : db
+            .collection('leave_applications')
+            .where('ownerUid', isEqualTo: session.uid)
+            .orderBy('submittedAt', descending: true)
+            .limit(50);
+
+    final leavesSnap = await leavesQuery.get();
     _leaves = leavesSnap.docs
         .map((d) => LeaveApplication.fromJson({...d.data(), 'syncedToCloud': true}))
         .toList();
     await _persistLeaves();
 
-    final complaintsSnap = await db
-        .collection('complaints')
-        .where('ownerUid', isEqualTo: session.uid)
-        .orderBy('submissionDate', descending: true)
-        .limit(50)
-        .get();
-    _complaints = complaintsSnap.docs
-        .map((d) => ComplaintRecord.fromJson({...d.data(), 'syncedToCloud': true}))
-        .toList();
-    await _persistComplaints();
+    if (session.role.isAdmin || !session.role.canAccessAdmissions) {
+      final complaintsQuery = session.role.isAdmin
+          ? db
+              .collection('complaints')
+              .orderBy('submissionDate', descending: true)
+              .limit(200)
+          : db
+              .collection('complaints')
+              .where('ownerUid', isEqualTo: session.uid)
+              .orderBy('submissionDate', descending: true)
+              .limit(50);
+
+      final complaintsSnap = await complaintsQuery.get();
+      _complaints = complaintsSnap.docs
+          .map(
+            (d) => ComplaintRecord.fromJson({...d.data(), 'syncedToCloud': true}),
+          )
+          .toList();
+      await _persistComplaints();
+    } else {
+      _complaints = [];
+    }
 
     if (session.role.canAccessAdmissions) {
       final admSnap = await db

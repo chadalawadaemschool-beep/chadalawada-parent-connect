@@ -38,6 +38,23 @@ class ComplaintRecord {
   String get submissionDateTimeFormatted =>
       DateFormat('dd MMM yyyy, hh:mm a').format(submissionDate);
 
+  ComplaintRecord copyWith({bool? syncedToCloud, String? backendStatus}) {
+    return ComplaintRecord(
+      id: id,
+      ownerUid: ownerUid,
+      studentName: studentName,
+      studentClass: studentClass,
+      section: section,
+      parentName: parentName,
+      parentMobile: parentMobile,
+      subject: subject,
+      description: description,
+      submissionDate: submissionDate,
+      syncedToCloud: syncedToCloud ?? this.syncedToCloud,
+      backendStatus: backendStatus ?? this.backendStatus,
+    );
+  }
+
   /// Formats the exact official WhatsApp complaint message.
   String toWhatsAppMessage() {
     final sectionLine = section.trim().isEmpty ? 'Not Specified' : section.trim();
