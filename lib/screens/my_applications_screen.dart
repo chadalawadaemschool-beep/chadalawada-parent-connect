@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/complaint_record.dart';
 import '../models/leave_application.dart';
+import '../models/user_session.dart';
 import '../services/auth_service.dart';
 import '../services/repository_service.dart';
 import '../services/whatsapp_service.dart';
@@ -16,6 +17,40 @@ class MyApplicationsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final repo = context.watch<RepositoryService>();
     final session = context.watch<AuthService>().session;
+    final isStaff = session?.role.canAccessAdmissions ?? false;
+
+    // Staff portal shows ONLY Staff Leave requests (no Complaints tab).
+    if (isStaff) {
+      final staffLeaves = repo.leaves.where((e) => e.isStaffLeave).toList();
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: const [
+                SectionHeader(
+                  title: 'My Staff Leaves',
+                  subtitle: 'View previously submitted staff leave requests.',
+                  icon: Icons.history_rounded,
+                ),
+                DemoModeBanner(compact: true),
+              ],
+            ),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () async {
+                if (session != null) {
+                  await repo.loadAll(session);
+                }
+              },
+              child: _LeavesList(leaves: staffLeaves, isStaffView: true),
+            ),
+          ),
+        ],
+      );
+    }
 
     return DefaultTabController(
       length: 2,
@@ -84,37 +119,40 @@ class MyApplicationsScreen extends StatelessWidget {
 }
 
 class _LeavesList extends StatelessWidget {
-  const _LeavesList({required this.leaves});
+  const _LeavesList({required this.leaves, this.isStaffView = false});
 
   final List<LeaveApplication> leaves;
+  final bool isStaffView;
 
   @override
   Widget build(BuildContext context) {
     if (leaves.isEmpty) {
       return ListView(
         padding: const EdgeInsets.all(32),
-        children: const [
-          SizedBox(height: 40),
-          Icon(
+        children: [
+          const SizedBox(height: 40),
+          const Icon(
             Icons.event_note_outlined,
             size: 56,
             color: AppTheme.skyBorder,
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           Text(
-            'No Leave Applications Yet',
+            isStaffView ? 'No Staff Leave Requests Yet' : 'No Leave Applications Yet',
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: AppTheme.navy,
             ),
           ),
-          SizedBox(height: 6),
+          const SizedBox(height: 6),
           Text(
-            'Submitted leave applications will appear here for your reference.',
+            isStaffView
+                ? 'Submitted staff leave applications will appear here for your reference.'
+                : 'Submitted leave applications will appear here for your reference.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+            style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
           ),
         ],
       );
@@ -152,7 +190,9 @@ class _LeavesList extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${item.studentClass}${item.section.isNotEmpty ? ' • Sec ${item.section}' : ''}  •  ${item.totalDays} ${item.totalDays == 1 ? 'Day' : 'Days'}',
+                  item.isStaffLeave
+                      ? '${item.designation} • ${item.leaveType}  •  ${item.totalDays} ${item.totalDays == 1 ? 'Day' : 'Days'}'
+                      : '${item.studentClass}${item.section.isNotEmpty ? ' • Sec ${item.section}' : ''}  •  ${item.totalDays} ${item.totalDays == 1 ? 'Day' : 'Days'}',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,

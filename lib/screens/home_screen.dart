@@ -94,9 +94,11 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Welcome to Chadalawada EM School Parent Connect',
-                  style: TextStyle(
+                Text(
+                  isStaff
+                      ? 'Welcome to Chadalawada EM School Staff Portal'
+                      : 'Welcome to Chadalawada EM School Parent Connect',
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
@@ -105,9 +107,11 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  'Submit leave applications and complaints straight to the school’s official WhatsApp number in seconds.',
-                  style: TextStyle(
+                Text(
+                  isStaff
+                      ? 'Submit staff leave applications via WhatsApp and manage student admissions effortlessly.'
+                      : 'Submit leave applications and complaints straight to the school’s official WhatsApp number in seconds.',
+                  style: const TextStyle(
                     fontSize: 13.5,
                     color: Color(0xFFD6E6FA),
                     height: 1.4,
@@ -118,18 +122,20 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
 
-          // Primary Highlighted Action: Apply Leave
+          // Primary Highlighted Action: Staff Leave (for Staff) / Apply Leave (for Parents)
           const SectionHeader(
             title: 'Quick Actions',
             subtitle: 'Tap any option below to get started',
           ),
           _PrimaryActionCard(
-            title: 'Apply Leave',
-            subtitle: 'Submit a student leave application directly via WhatsApp',
-            icon: Icons.event_note_rounded,
+            title: isStaff ? 'Apply Staff Leave' : 'Apply Leave',
+            subtitle: isStaff
+                ? 'Submit your staff leave request directly via WhatsApp'
+                : 'Submit a student leave application directly via WhatsApp',
+            icon: isStaff ? Icons.badge_rounded : Icons.event_note_rounded,
             accentColor: AppTheme.navy,
             backgroundColor: AppTheme.softBlue,
-            badgeText: 'MOST USED',
+            badgeText: 'QUICK ACCESS',
             onTap: () => onNavigateToTab(1),
           ),
           const SizedBox(height: 12),
@@ -141,51 +147,78 @@ class HomeScreen extends StatelessWidget {
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
             childAspectRatio: 1.08,
-            children: [
-              _DashboardTile(
-                title: 'Submit\nComplaint',
-                subtitle: 'Report concerns directly',
-                icon: Icons.report_problem_outlined,
-                iconBg: const Color(0xFFFFF4E5),
-                iconColor: const Color(0xFFB45309),
-                onTap: () => onNavigateToTab(2),
-              ),
-              _DashboardTile(
-                title: 'Contact\nSchool',
-                subtitle: SchoolConfig.officialWhatsAppDisplay,
-                icon: Icons.support_agent_rounded,
-                iconBg: AppTheme.successSoft,
-                iconColor: AppTheme.whatsappGreen,
-                onTap: () => onNavigateToTab(4),
-              ),
-              _DashboardTile(
-                title: 'My\nApplications',
-                subtitle:
-                    '${repo.leaves.length + repo.complaints.length} saved record${(repo.leaves.length + repo.complaints.length) == 1 ? '' : 's'}',
-                icon: Icons.history_rounded,
-                iconBg: AppTheme.softBlue,
-                iconColor: AppTheme.lightBlue,
-                onTap: () => onNavigateToTab(3),
-              ),
-              if (isStaff)
-                _DashboardTile(
-                  title: 'Admission\nRecords',
-                  subtitle: '${repo.admissions.length} admission${repo.admissions.length == 1 ? '' : 's'}',
-                  icon: Icons.folder_shared_rounded,
-                  iconBg: const Color(0xFFEEF2FF),
-                  iconColor: const Color(0xFF3730A3),
-                  onTap: onOpenAdmissions,
-                )
-              else
-                _DashboardTile(
-                  title: 'WhatsApp\nDirect',
-                  subtitle: 'Official School Desk',
-                  icon: Icons.chat_rounded,
-                  iconBg: const Color(0xFFE7F6F4),
-                  iconColor: AppTheme.whatsappGreen,
-                  onTap: () => onNavigateToTab(4),
-                ),
-            ],
+            children: isStaff
+                ? [
+                    _DashboardTile(
+                      title: 'Admission\nRecords',
+                      subtitle:
+                          '${repo.admissions.length} admission${repo.admissions.length == 1 ? '' : 's'}',
+                      icon: Icons.folder_shared_rounded,
+                      iconBg: const Color(0xFFEEF2FF),
+                      iconColor: const Color(0xFF3730A3),
+                      onTap: onOpenAdmissions,
+                    ),
+                    _DashboardTile(
+                      title: 'New\nAdmission',
+                      subtitle: 'Form, Photo & PDF',
+                      icon: Icons.person_add_alt_1_rounded,
+                      iconBg: AppTheme.softBlue,
+                      iconColor: AppTheme.navy,
+                      onTap: onOpenNewAdmissionForm,
+                    ),
+                    _DashboardTile(
+                      title: 'My Staff\nLeaves',
+                      subtitle:
+                          '${repo.leaves.where((e) => e.isStaffLeave).length} saved request${repo.leaves.where((e) => e.isStaffLeave).length == 1 ? '' : 's'}',
+                      icon: Icons.history_rounded,
+                      iconBg: AppTheme.softBlue,
+                      iconColor: AppTheme.lightBlue,
+                      onTap: () => onNavigateToTab(2),
+                    ),
+                    _DashboardTile(
+                      title: 'Contact\nSchool',
+                      subtitle: SchoolConfig.officialWhatsAppDisplay,
+                      icon: Icons.support_agent_rounded,
+                      iconBg: AppTheme.successSoft,
+                      iconColor: AppTheme.whatsappGreen,
+                      onTap: () => onNavigateToTab(3),
+                    ),
+                  ]
+                : [
+                    _DashboardTile(
+                      title: 'Submit\nComplaint',
+                      subtitle: 'Report concerns directly',
+                      icon: Icons.report_problem_outlined,
+                      iconBg: const Color(0xFFFFF4E5),
+                      iconColor: const Color(0xFFB45309),
+                      onTap: () => onNavigateToTab(2),
+                    ),
+                    _DashboardTile(
+                      title: 'Contact\nSchool',
+                      subtitle: SchoolConfig.officialWhatsAppDisplay,
+                      icon: Icons.support_agent_rounded,
+                      iconBg: AppTheme.successSoft,
+                      iconColor: AppTheme.whatsappGreen,
+                      onTap: () => onNavigateToTab(4),
+                    ),
+                    _DashboardTile(
+                      title: 'My\nApplications',
+                      subtitle:
+                          '${repo.leaves.length + repo.complaints.length} saved record${(repo.leaves.length + repo.complaints.length) == 1 ? '' : 's'}',
+                      icon: Icons.history_rounded,
+                      iconBg: AppTheme.softBlue,
+                      iconColor: AppTheme.lightBlue,
+                      onTap: () => onNavigateToTab(3),
+                    ),
+                    _DashboardTile(
+                      title: 'WhatsApp\nDirect',
+                      subtitle: 'Official School Desk',
+                      icon: Icons.chat_rounded,
+                      iconBg: const Color(0xFFE7F6F4),
+                      iconColor: AppTheme.whatsappGreen,
+                      onTap: () => onNavigateToTab(4),
+                    ),
+                  ],
           ),
 
           // Staff-only Student Admission Form card (STRICTLY hidden from Parents)

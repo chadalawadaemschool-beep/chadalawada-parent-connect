@@ -17,6 +17,11 @@ class LeaveApplication {
     required this.submittedAt,
     required this.syncedToCloud,
     this.backendStatus,
+    this.isStaffLeave = false,
+    this.staffId = '',
+    this.designation = '',
+    this.leaveType = '',
+    this.handoverArrangement = '',
   });
 
   final String id;
@@ -39,6 +44,14 @@ class LeaveApplication {
   /// Null when no school backend status is available (never fake a status!).
   final String? backendStatus;
 
+  /// Staff leave fields (when [isStaffLeave] is true, [parentName] holds staff name
+  /// and [studentClass] holds designation for backward-compatible record display).
+  final bool isStaffLeave;
+  final String staffId;
+  final String designation;
+  final String leaveType;
+  final String handoverArrangement;
+
   static int calculateDays(DateTime start, DateTime end) {
     final s = DateTime(start.year, start.month, start.day);
     final e = DateTime(end.year, end.month, end.day);
@@ -51,10 +64,69 @@ class LeaveApplication {
   String get submittedAtFormatted =>
       DateFormat('dd MMM yyyy, hh:mm a').format(submittedAt);
 
+  LeaveApplication copyWith({bool? syncedToCloud, String? backendStatus}) {
+    return LeaveApplication(
+      id: id,
+      ownerUid: ownerUid,
+      studentName: studentName,
+      studentClass: studentClass,
+      section: section,
+      parentName: parentName,
+      parentMobile: parentMobile,
+      startDate: startDate,
+      endDate: endDate,
+      totalDays: totalDays,
+      reason: reason,
+      remarks: remarks,
+      submittedAt: submittedAt,
+      syncedToCloud: syncedToCloud ?? this.syncedToCloud,
+      backendStatus: backendStatus ?? this.backendStatus,
+      isStaffLeave: isStaffLeave,
+      staffId: staffId,
+      designation: designation,
+      leaveType: leaveType,
+      handoverArrangement: handoverArrangement,
+    );
+  }
+
   /// Formats the exact official WhatsApp leave application message.
   String toWhatsAppMessage() {
-    final sectionLine = section.trim().isEmpty ? 'Not Specified' : section.trim();
     final remarksLine = remarks.trim().isEmpty ? 'None' : remarks.trim();
+
+    if (isStaffLeave) {
+      final staffIdLine = staffId.trim().isEmpty ? 'Not Specified' : staffId.trim();
+      final handoverLine = handoverArrangement.trim().isEmpty
+          ? 'None'
+          : handoverArrangement.trim();
+
+      return [
+        'CHADALAWADA EM SCHOOL',
+        'STAFF LEAVE APPLICATION',
+        '',
+        'Staff Name: ${parentName.trim()}',
+        'Staff ID: $staffIdLine',
+        'Designation: $designation',
+        'Leave Type: $leaveType',
+        'Mobile: $parentMobile',
+        '',
+        'Leave From: $startDateFormatted',
+        'Leave To: $endDateFormatted',
+        'Total Days: $totalDays',
+        '',
+        'Reason for Leave:',
+        reason.trim(),
+        '',
+        'Class / Duty Arrangement:',
+        handoverLine,
+        '',
+        'Additional Remarks:',
+        remarksLine,
+        '',
+        'Submitted through Chadalawada EM School Staff Portal.',
+      ].join('\n');
+    }
+
+    final sectionLine = section.trim().isEmpty ? 'Not Specified' : section.trim();
 
     return [
       'CHADALAWADA EM SCHOOL',
@@ -82,7 +154,7 @@ class LeaveApplication {
 
   Map<String, dynamic> toJson() => {
         'id': id,
-        'type': 'leave',
+        'type': isStaffLeave ? 'staff_leave' : 'leave',
         'ownerUid': ownerUid,
         'studentName': studentName.trim(),
         'studentClass': studentClass,
@@ -97,6 +169,11 @@ class LeaveApplication {
         'submittedAt': submittedAt.toIso8601String(),
         'syncedToCloud': syncedToCloud,
         'backendStatus': backendStatus,
+        'isStaffLeave': isStaffLeave,
+        'staffId': staffId.trim(),
+        'designation': designation,
+        'leaveType': leaveType,
+        'handoverArrangement': handoverArrangement.trim(),
       };
 
   factory LeaveApplication.fromJson(Map<String, dynamic> json) =>
@@ -119,5 +196,11 @@ class LeaveApplication {
             DateTime.now(),
         syncedToCloud: json['syncedToCloud'] as bool? ?? false,
         backendStatus: json['backendStatus'] as String?,
+        isStaffLeave: json['isStaffLeave'] as bool? ??
+            (json['type'] as String? == 'staff_leave'),
+        staffId: json['staffId'] as String? ?? '',
+        designation: json['designation'] as String? ?? '',
+        leaveType: json['leaveType'] as String? ?? '',
+        handoverArrangement: json['handoverArrangement'] as String? ?? '',
       );
 }

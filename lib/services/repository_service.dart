@@ -69,23 +69,7 @@ class RepositoryService extends ChangeNotifier {
         final docRef = FirebaseFirestore.instance
             .collection('leave_applications')
             .doc(record.id);
-        record = LeaveApplication(
-          id: record.id,
-          ownerUid: record.ownerUid,
-          studentName: record.studentName,
-          studentClass: record.studentClass,
-          section: record.section,
-          parentName: record.parentName,
-          parentMobile: record.parentMobile,
-          startDate: record.startDate,
-          endDate: record.endDate,
-          totalDays: record.totalDays,
-          reason: record.reason,
-          remarks: record.remarks,
-          submittedAt: record.submittedAt,
-          syncedToCloud: true,
-          backendStatus: record.backendStatus,
-        );
+        record = record.copyWith(syncedToCloud: true);
         await docRef.set(record.toJson());
       } catch (_) {
         // Keep local copy with syncedToCloud=false so nothing is lost.

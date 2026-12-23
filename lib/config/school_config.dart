@@ -50,6 +50,29 @@ class SchoolConfig {
   /// Optional sections.
   static const List<String> sections = ['A', 'B', 'C', 'D'];
 
+  /// Staff leave dropdown options (Teacher / Staff / Admin Portal).
+  static const List<String> staffDesignations = [
+    'Teacher',
+    'Class Teacher',
+    'Subject Teacher',
+    'Non-Teaching Staff',
+    'Office Staff',
+    'Admin',
+    'Principal',
+    'Other',
+  ];
+
+  static const List<String> staffLeaveTypes = [
+    'Casual Leave (CL)',
+    'Sick / Medical Leave',
+    'Emergency Leave',
+    'Earned Leave',
+    'Maternity / Paternity Leave',
+    'Duty / Official Leave',
+    'Half-Day Leave',
+    'Other',
+  ];
+
   /// Official complaint subjects required by the school.
   static const List<String> complaintSubjects = [
     'Academic Issues',

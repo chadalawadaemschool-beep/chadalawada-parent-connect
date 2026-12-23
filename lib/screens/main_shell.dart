@@ -14,6 +14,7 @@ import 'complaint_screen.dart';
 import 'contact_school_screen.dart';
 import 'home_screen.dart';
 import 'my_applications_screen.dart';
+import 'staff_leave_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -90,17 +91,82 @@ class _MainShellState extends State<MainShell> {
     final session = context.watch<AuthService>().session;
     final isStaff = session?.role.canAccessAdmissions ?? false;
 
-    final screens = [
-      HomeScreen(
-        onNavigateToTab: _goToTab,
-        onOpenAdmissions: _openAdmissionDashboard,
-        onOpenNewAdmissionForm: _openNewAdmissionForm,
-      ),
-      const ApplyLeaveScreen(),
-      const ComplaintScreen(),
-      const MyApplicationsScreen(),
-      const ContactSchoolScreen(),
-    ];
+    final screens = isStaff
+        ? [
+            HomeScreen(
+              onNavigateToTab: _goToTab,
+              onOpenAdmissions: _openAdmissionDashboard,
+              onOpenNewAdmissionForm: _openNewAdmissionForm,
+            ),
+            const StaffLeaveScreen(),
+            const MyApplicationsScreen(),
+            const ContactSchoolScreen(),
+          ]
+        : [
+            HomeScreen(
+              onNavigateToTab: _goToTab,
+              onOpenAdmissions: _openAdmissionDashboard,
+              onOpenNewAdmissionForm: _openNewAdmissionForm,
+            ),
+            const ApplyLeaveScreen(),
+            const ComplaintScreen(),
+            const MyApplicationsScreen(),
+            const ContactSchoolScreen(),
+          ];
+
+    final destinations = isStaff
+        ? const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.badge_outlined),
+              selectedIcon: Icon(Icons.badge_rounded),
+              label: 'Staff Leave',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.history_outlined),
+              selectedIcon: Icon(Icons.history_rounded),
+              label: 'My Leaves',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.call_outlined),
+              selectedIcon: Icon(Icons.call_rounded),
+              label: 'Contact Us',
+            ),
+          ]
+        : const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.event_note_outlined),
+              selectedIcon: Icon(Icons.event_note_rounded),
+              label: 'Apply Leave',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.report_problem_outlined),
+              selectedIcon: Icon(Icons.report_problem_rounded),
+              label: 'Complaints',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.history_outlined),
+              selectedIcon: Icon(Icons.history_rounded),
+              label: 'Applications',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.call_outlined),
+              selectedIcon: Icon(Icons.call_rounded),
+              label: 'Contact Us',
+            ),
+          ];
+
+    final safeIndex =
+        _selectedIndex >= screens.length ? 0 : _selectedIndex;
 
     return Scaffold(
       appBar: AppBar(
@@ -109,12 +175,12 @@ class _MainShellState extends State<MainShell> {
           children: [
             const SchoolLogo(size: 34, showBorder: false),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  const Text(
                     SchoolConfig.schoolName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -125,8 +191,8 @@ class _MainShellState extends State<MainShell> {
                     ),
                   ),
                   Text(
-                    SchoolConfig.shortAppName,
-                    style: TextStyle(
+                    isStaff ? 'Staff Portal' : SchoolConfig.shortAppName,
+                    style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.lightBlue,
@@ -152,39 +218,13 @@ class _MainShellState extends State<MainShell> {
         ],
       ),
       body: IndexedStack(
-        index: _selectedIndex,
+        index: safeIndex,
         children: screens,
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
+        selectedIndex: safeIndex,
         onDestinationSelected: _goToTab,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.event_note_outlined),
-            selectedIcon: Icon(Icons.event_note_rounded),
-            label: 'Apply Leave',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.report_problem_outlined),
-            selectedIcon: Icon(Icons.report_problem_rounded),
-            label: 'Complaints',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.history_outlined),
-            selectedIcon: Icon(Icons.history_rounded),
-            label: 'Applications',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.call_outlined),
-            selectedIcon: Icon(Icons.call_rounded),
-            label: 'Contact Us',
-          ),
-        ],
+        destinations: destinations,
       ),
     );
   }

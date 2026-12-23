@@ -65,6 +65,47 @@ void main() {
       expect(uri.queryParameters['text'], msg); // round-trip integrity
     });
 
+    test('staff leave message matches official staff format', () {
+      final staffLeave = LeaveApplication(
+        id: 'sl-1',
+        ownerUid: 't-1',
+        studentName: 'Lakshmi Devi',
+        studentClass: 'Class Teacher',
+        section: 'Casual Leave (CL)',
+        parentName: 'Lakshmi Devi',
+        parentMobile: '+919000000001',
+        startDate: DateTime(2026, 12, 26),
+        endDate: DateTime(2026, 12, 26),
+        totalDays: 1,
+        reason: 'Personal family function.',
+        remarks: 'Lesson notes shared.',
+        submittedAt: DateTime(2026, 12, 23, 10, 0),
+        syncedToCloud: false,
+        isStaffLeave: true,
+        staffId: 'CEM-T001',
+        designation: 'Class Teacher',
+        leaveType: 'Casual Leave (CL)',
+        handoverArrangement: 'Mr. Rao will cover Class 5 Maths.',
+      );
+
+      final msg = staffLeave.toWhatsAppMessage();
+      expect(msg, contains('CHADALAWADA EM SCHOOL'));
+      expect(msg, contains('STAFF LEAVE APPLICATION'));
+      expect(msg, isNot(contains('PARENT LEAVE APPLICATION')));
+      expect(msg, contains('Staff Name: Lakshmi Devi'));
+      expect(msg, contains('Staff ID: CEM-T001'));
+      expect(msg, contains('Designation: Class Teacher'));
+      expect(msg, contains('Leave Type: Casual Leave (CL)'));
+      expect(msg, contains('Class / Duty Arrangement:'));
+      expect(msg, contains('Mr. Rao will cover Class 5 Maths.'));
+      expect(msg, contains('Submitted through Chadalawada EM School Staff Portal.'));
+
+      final uri = WhatsAppService.buildWhatsAppUri(msg);
+      expect(uri.host, 'wa.me');
+      expect(uri.path, '/${SchoolConfig.officialWhatsAppDigits}');
+      expect(uri.queryParameters['text'], msg);
+    });
+
     test('complaint message matches required official format', () {
       final complaint = ComplaintRecord(
         id: 'c-1',

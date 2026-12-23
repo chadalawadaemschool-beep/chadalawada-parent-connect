@@ -1,7 +1,7 @@
 name: chadalawada_parent_connect
 description: "Chadalawada EM School – Parent Connect App: Leave applications, complaints via WhatsApp, and role-based Teacher Student Admission Form with A4 PDF generation."
 publish_to: 'none'
-version: 1.0.2+3
+version: 1.0.3+4
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
