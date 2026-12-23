@@ -70,7 +70,21 @@ jobs:
         run: flutter pub get
 
       - name: Analyze source code
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        run: |
+          set +e
+          OUT=$(flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1)
+          CODE=$?
+          echo "$OUT"
+          if [ $CODE -ne 0 ]; then
+            echo "$OUT" | grep -E "error •|error -" | head -n 20 | while IFS= read -r line; do
+              echo "::error title=flutter analyze::$line"
+            done
+            if ! echo "$OUT" | grep -qE "error •|error -"; then
+              TAIL=$(echo "$OUT" | tail -n 10 | tr '\n' ' ')
+              echo "::error title=flutter analyze::$TAIL"
+            fi
+            exit $CODE
+          fi
 
       - name: Run automated unit tests
         run: flutter test
