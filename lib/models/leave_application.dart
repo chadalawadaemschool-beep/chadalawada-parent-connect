@@ -197,7 +197,7 @@ class LeaveApplication {
         syncedToCloud: json['syncedToCloud'] as bool? ?? false,
         backendStatus: json['backendStatus'] as String?,
         isStaffLeave: json['isStaffLeave'] as bool? ??
-            (json['type'] as String? == 'staff_leave'),
+            ((json['type'] as String?) == 'staff_leave'),
         staffId: json['staffId'] as String? ?? '',
         designation: json['designation'] as String? ?? '',
         leaveType: json['leaveType'] as String? ?? '',
