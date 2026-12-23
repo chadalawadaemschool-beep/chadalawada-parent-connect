@@ -1,0 +1,53 @@
+name: chadalawada_parent_connect
+description: "Chadalawada EM School – Parent Connect App: Leave applications, complaints via WhatsApp, and role-based Teacher Student Admission Form with A4 PDF generation."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.19.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # State management & local storage
+  provider: ^6.1.2
+  shared_preferences: ^2.3.3
+  flutter_secure_storage: ^9.2.2
+
+  # Firebase (production backend - gracefully optional via dual-mode config)
+  firebase_core: ^3.8.1
+  firebase_auth: ^5.3.4
+  cloud_firestore: ^5.5.1
+  firebase_storage: ^12.3.7
+
+  # WhatsApp, Phone, Website & Connectivity
+  url_launcher: ^6.3.1
+  connectivity_plus: ^6.1.0
+
+  # Camera, Gallery & Image Compression
+  image_picker: ^1.1.2
+  image: ^4.3.0
+
+  # PDF Generation, Printing, Sharing & Paths
+  pdf: ^3.11.1
+  printing: ^5.13.4
+  path_provider: ^2.1.5
+  share_plus: ^10.1.2
+  open_filex: ^4.5.0
+
+  # Formatting & Utilities
+  intl: ^0.19.0
+  uuid: ^4.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/school_logo.png

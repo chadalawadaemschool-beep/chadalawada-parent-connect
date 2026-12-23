@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function phoneNumber() {
+      return request.auth.token.phone_number;
+    }
+
+    function isAuthorizedStaff() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/authorized_staff/$(phoneNumber()))
+        && get(/databases/$(database)/documents/authorized_staff/$(phoneNumber())).data.active == true;
+    }
+
+    function isAdmin() {
+      return isAuthorizedStaff()
+        && get(/databases/$(database)/documents/authorized_staff/$(phoneNumber())).data.role == 'admin';
+    }
+
+    // Staff directory: only readable by signed-in user for their own doc (or admin).
+    match /authorized_staff/{phone} {
+      allow read: if isSignedIn() && (phoneNumber() == phone || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // Parents can create & read only their own leave applications.
+    match /leave_applications/{docId} {
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow read: if isSignedIn()
+        && (resource.data.ownerUid == request.auth.uid || isAuthorizedStaff());
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Parents can create & read only their own complaints.
+    match /complaints/{docId} {
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow read: if isSignedIn()
+        && (resource.data.ownerUid == request.auth.uid || isAuthorizedStaff());
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // STRICT: Student Admission Records are accessible ONLY to authorized Teachers & Admin.
+    match /admissions/{admissionId} {
+      allow read, create, update: if isAuthorizedStaff();
+      allow delete: if isAdmin();
+    }
+  }
+}
